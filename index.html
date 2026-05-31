@@ -1,0 +1,984 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Guía de Automatización — n8n · Discord · Agentes IA</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:ital,wght@0,400;0,700;1,400&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0a0a0f;
+  --bg2: #111118;
+  --bg3: #1a1a24;
+  --border: #2a2a38;
+  --border2: #3a3a52;
+  --text: #e8e8f0;
+  --text2: #9090a8;
+  --text3: #5a5a72;
+  --accent: #7c6af5;
+  --accent2: #a594f9;
+  --green: #4ade80;
+  --amber: #fbbf24;
+  --red: #f87171;
+  --blue: #60a5fa;
+  --cyan: #22d3ee;
+  --pink: #f472b6;
+}
+
+* { margin:0; padding:0; box-sizing:border-box; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Syne', sans-serif;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* GRID BACKGROUND */
+body::before {
+  content:'';
+  position:fixed;
+  inset:0;
+  background-image:
+    linear-gradient(var(--border) 1px, transparent 1px),
+    linear-gradient(90deg, var(--border) 1px, transparent 1px);
+  background-size: 48px 48px;
+  opacity:.3;
+  pointer-events:none;
+  z-index:0;
+}
+
+/* HERO */
+.hero {
+  position:relative;
+  padding: 80px 40px 60px;
+  text-align:center;
+  z-index:1;
+  border-bottom: 1px solid var(--border);
+}
+.hero-badge {
+  display:inline-flex;
+  align-items:center;
+  gap:8px;
+  background: rgba(124,106,245,.15);
+  border: 1px solid rgba(124,106,245,.35);
+  border-radius: 100px;
+  padding: 6px 16px;
+  font-size: 12px;
+  font-family: 'Space Mono', monospace;
+  color: var(--accent2);
+  margin-bottom: 28px;
+}
+.hero h1 {
+  font-size: clamp(2.4rem, 6vw, 4.5rem);
+  font-weight: 800;
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+  background: linear-gradient(135deg, #fff 30%, var(--accent2) 70%, var(--cyan) 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  margin-bottom: 20px;
+}
+.hero p {
+  font-size: 1.05rem;
+  color: var(--text2);
+  max-width: 560px;
+  margin: 0 auto 36px;
+  line-height: 1.7;
+  font-weight: 400;
+}
+.hero-tags {
+  display:flex;
+  flex-wrap:wrap;
+  gap:10px;
+  justify-content:center;
+}
+.hero-tag {
+  background: var(--bg3);
+  border: 1px solid var(--border2);
+  border-radius: 8px;
+  padding: 6px 14px;
+  font-size: 12px;
+  font-family: 'Space Mono', monospace;
+  color: var(--text2);
+}
+
+/* NAV */
+nav {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  background: rgba(10,10,15,.85);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--border);
+  padding: 0 40px;
+  display: flex;
+  gap: 0;
+  overflow-x: auto;
+}
+.nav-item {
+  padding: 14px 18px;
+  font-size: 12px;
+  font-family: 'Space Mono', monospace;
+  color: var(--text3);
+  cursor: pointer;
+  border-bottom: 2px solid transparent;
+  white-space: nowrap;
+  transition: all .2s;
+  text-decoration: none;
+  display: block;
+}
+.nav-item:hover { color: var(--text); }
+.nav-item.active { color: var(--accent2); border-bottom-color: var(--accent); }
+
+/* LAYOUT */
+.container { max-width: 1100px; margin: 0 auto; padding: 0 40px; }
+
+/* SECTION */
+.section {
+  padding: 64px 0 32px;
+  border-bottom: 1px solid var(--border);
+  position: relative;
+  z-index:1;
+}
+.section:last-child { border-bottom: none; }
+
+.section-header {
+  display: flex;
+  align-items: flex-start;
+  gap: 20px;
+  margin-bottom: 40px;
+}
+.section-num {
+  font-family: 'Space Mono', monospace;
+  font-size: 11px;
+  color: var(--text3);
+  padding-top: 6px;
+  flex-shrink:0;
+}
+.section-title {
+  font-size: clamp(1.5rem, 3vw, 2rem);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+}
+.section-sub {
+  font-size: 13px;
+  color: var(--text2);
+  margin-top: 6px;
+  line-height: 1.6;
+  font-family: 'Space Mono', monospace;
+}
+
+/* CARDS GRID */
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; margin-bottom: 28px; }
+.card {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  overflow: hidden;
+  transition: border-color .2s, transform .2s;
+}
+.card:hover { border-color: var(--border2); transform: translateY(-2px); }
+.card-head {
+  padding: 16px 18px 14px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.card-icon {
+  width: 36px; height: 36px;
+  border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 18px; flex-shrink: 0;
+}
+.card-title { font-size: 14px; font-weight: 700; }
+.card-type { font-size: 11px; color: var(--text3); font-family: 'Space Mono', monospace; margin-top: 2px; }
+.card-body { padding: 14px 18px 16px; font-size: 13px; color: var(--text2); line-height: 1.65; }
+
+/* ACCENT COLORS */
+.ic-purple { background: rgba(124,106,245,.15); color: var(--accent2); }
+.ic-green  { background: rgba(74,222,128,.12);  color: var(--green); }
+.ic-amber  { background: rgba(251,191,36,.12);  color: var(--amber); }
+.ic-blue   { background: rgba(96,165,250,.12);  color: var(--blue); }
+.ic-cyan   { background: rgba(34,211,238,.12);  color: var(--cyan); }
+.ic-red    { background: rgba(248,113,113,.12); color: var(--red); }
+.ic-pink   { background: rgba(244,114,182,.12); color: var(--pink); }
+
+/* CODE BLOCK */
+.code-wrap {
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  overflow: hidden;
+  margin-bottom: 20px;
+}
+.code-header {
+  padding: 10px 16px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 11px;
+  font-family: 'Space Mono', monospace;
+  color: var(--text3);
+}
+.code-dots { display: flex; gap: 5px; }
+.code-dot { width: 10px; height: 10px; border-radius: 50%; }
+.cd-r { background: #f87171; }
+.cd-y { background: #fbbf24; }
+.cd-g { background: #4ade80; }
+.code-body {
+  padding: 18px 20px;
+  font-family: 'Space Mono', monospace;
+  font-size: 12px;
+  line-height: 1.8;
+  color: #c8c8e8;
+  overflow-x: auto;
+  white-space: pre;
+}
+.kw  { color: #a594f9; }
+.fn  { color: #60a5fa; }
+.st  { color: #4ade80; }
+.cm  { color: #4a4a62; font-style: italic; }
+.nm  { color: #fbbf24; }
+
+/* FLOW STEPS */
+.flow { display: flex; flex-direction: column; gap: 0; }
+.flow-step { display: flex; gap: 20px; }
+.flow-line {
+  display: flex; flex-direction: column; align-items: center;
+  flex-shrink: 0;
+}
+.flow-num {
+  width: 28px; height: 28px; border-radius: 50%;
+  background: rgba(124,106,245,.2);
+  border: 1px solid rgba(124,106,245,.5);
+  color: var(--accent2);
+  font-size: 11px; font-weight: 700;
+  font-family: 'Space Mono', monospace;
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+}
+.flow-connector {
+  width: 1px; flex: 1; min-height: 16px;
+  background: linear-gradient(to bottom, rgba(124,106,245,.4), transparent);
+  margin: 4px 0;
+}
+.flow-content { padding-bottom: 20px; flex: 1; }
+.flow-content h4 { font-size: 14px; font-weight: 700; margin-bottom: 4px; }
+.flow-content p { font-size: 13px; color: var(--text2); line-height: 1.6; }
+.flow-content code {
+  font-family: 'Space Mono', monospace;
+  font-size: 11px;
+  background: var(--bg3);
+  border: 1px solid var(--border2);
+  padding: 1px 6px;
+  border-radius: 4px;
+  color: var(--accent2);
+}
+
+/* INFO BOXES */
+.info-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; margin-bottom: 24px; }
+.info-box {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 16px 18px;
+}
+.info-box.accent { border-color: rgba(124,106,245,.35); background: rgba(124,106,245,.06); }
+.info-box.green  { border-color: rgba(74,222,128,.25); background: rgba(74,222,128,.05); }
+.info-box.amber  { border-color: rgba(251,191,36,.25); background: rgba(251,191,36,.05); }
+.info-box.red    { border-color: rgba(248,113,113,.25); background: rgba(248,113,113,.05); }
+.info-label { font-size: 10px; font-family: 'Space Mono', monospace; color: var(--text3); text-transform: uppercase; letter-spacing: .06em; margin-bottom: 6px; }
+.info-val { font-size: 13px; color: var(--text); line-height: 1.6; }
+.info-val code { font-family: 'Space Mono', monospace; font-size: 11px; background: var(--bg3); padding: 1px 5px; border-radius: 3px; color: var(--accent2); }
+
+/* TAGS */
+.tag { display: inline-block; font-size: 10px; font-family: 'Space Mono', monospace; padding: 3px 9px; border-radius: 6px; font-weight: 700; margin: 2px; }
+.tag-green { background: rgba(74,222,128,.15); color: var(--green); border: 1px solid rgba(74,222,128,.3); }
+.tag-amber { background: rgba(251,191,36,.15); color: var(--amber); border: 1px solid rgba(251,191,36,.3); }
+.tag-purple { background: rgba(124,106,245,.15); color: var(--accent2); border: 1px solid rgba(124,106,245,.3); }
+.tag-blue { background: rgba(96,165,250,.15); color: var(--blue); border: 1px solid rgba(96,165,250,.3); }
+.tag-red { background: rgba(248,113,113,.15); color: var(--red); border: 1px solid rgba(248,113,113,.3); }
+
+/* COMPARISON TABLE */
+.table-wrap { overflow-x: auto; margin-bottom: 24px; }
+table { width: 100%; border-collapse: collapse; font-size: 13px; }
+th { padding: 10px 16px; text-align: left; font-size: 10px; font-family: 'Space Mono', monospace; color: var(--text3); text-transform: uppercase; letter-spacing: .06em; border-bottom: 1px solid var(--border); background: var(--bg3); }
+td { padding: 12px 16px; border-bottom: 1px solid var(--border); color: var(--text2); vertical-align: top; line-height: 1.55; }
+td:first-child { color: var(--text); font-weight: 600; }
+tr:hover td { background: rgba(124,106,245,.04); }
+td code { font-family: 'Space Mono', monospace; font-size: 11px; background: var(--bg3); padding: 1px 5px; border-radius: 3px; color: var(--accent2); }
+
+/* ALERT */
+.alert {
+  display: flex; gap: 12px; align-items: flex-start;
+  padding: 14px 16px;
+  border-radius: 10px;
+  font-size: 13px;
+  line-height: 1.6;
+  margin-bottom: 20px;
+}
+.alert-warn { background: rgba(251,191,36,.08); border: 1px solid rgba(251,191,36,.25); color: #fde68a; }
+.alert-info { background: rgba(96,165,250,.08); border: 1px solid rgba(96,165,250,.25); color: #bfdbfe; }
+.alert-icon { font-size: 16px; flex-shrink: 0; margin-top: 1px; }
+
+/* SEPARATOR */
+.sep-title {
+  display: flex; align-items: center; gap: 14px;
+  margin: 32px 0 20px;
+}
+.sep-title span { font-size: 11px; font-family: 'Space Mono', monospace; color: var(--text3); white-space: nowrap; }
+.sep-line { flex: 1; height: 1px; background: var(--border); }
+
+/* DISCORD HIERARCHY */
+.discord-tree {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 20px;
+  font-family: 'Space Mono', monospace;
+  font-size: 12px;
+  line-height: 2;
+  margin-bottom: 20px;
+}
+.dt-server { color: var(--accent2); font-weight: 700; }
+.dt-cat    { color: var(--amber); margin-left: 20px; }
+.dt-text   { color: var(--green); margin-left: 40px; }
+.dt-voice  { color: var(--cyan); margin-left: 40px; }
+
+/* INSTALL BOX */
+.install {
+  display: flex; align-items: center; gap: 10px;
+  background: var(--bg3);
+  border: 1px solid var(--border2);
+  border-radius: 10px;
+  padding: 12px 16px;
+  font-family: 'Space Mono', monospace;
+  font-size: 12px;
+  color: var(--text);
+  margin-bottom: 16px;
+}
+.install-prompt { color: var(--green); }
+
+/* SCROLL PROGRESS */
+#progress {
+  position: fixed;
+  top: 0; left: 0;
+  height: 2px;
+  background: linear-gradient(90deg, var(--accent), var(--cyan));
+  z-index: 200;
+  transition: width .1s;
+}
+
+/* FOOTER */
+footer {
+  text-align: center;
+  padding: 48px 40px;
+  font-family: 'Space Mono', monospace;
+  font-size: 12px;
+  color: var(--text3);
+  border-top: 1px solid var(--border);
+  position: relative;
+  z-index: 1;
+}
+
+/* RESPONSIVE */
+@media(max-width:600px){
+  .hero { padding: 48px 20px 40px; }
+  nav, .container { padding-left: 20px; padding-right: 20px; }
+  .section { padding: 48px 0 24px; }
+  .cards { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+
+<div id="progress"></div>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-badge">
+    <span>●</span> Guía completa de automatización
+  </div>
+  <h1>n8n · Discord<br>Agentes IA</h1>
+  <p>Todo lo que necesitás saber sobre flujos de trabajo automatizados, bots y agentes autónomos que controlan tu PC.</p>
+  <div class="hero-tags">
+    <span class="hero-tag">n8n workflows</span>
+    <span class="hero-tag">Facebook API</span>
+    <span class="hero-tag">Discord bots</span>
+    <span class="hero-tag">Claude Computer Use</span>
+    <span class="hero-tag">Node.js</span>
+    <span class="hero-tag">PyAutoGUI → nut-js</span>
+    <span class="hero-tag">AutoHotkey → Node</span>
+  </div>
+</div>
+
+<!-- NAV -->
+<nav>
+  <a class="nav-item active" href="#n8n-facebook">01 / n8n + Facebook</a>
+  <a class="nav-item" href="#fuentes">02 / Fuentes de datos</a>
+  <a class="nav-item" href="#discord">03 / Discord</a>
+  <a class="nav-item" href="#discord-api">04 / Discord API</a>
+  <a class="nav-item" href="#automatizacion">05 / Automatización PC</a>
+  <a class="nav-item" href="#nutjs">06 / nut-js (PyAutoGUI)</a>
+  <a class="nav-item" href="#uiohook">07 / uiohook (AutoHotkey)</a>
+  <a class="nav-item" href="#computer-use">08 / Computer Use</a>
+</nav>
+
+<!-- ═══════════════════════════════════════════
+     01 — n8n + FACEBOOK
+═══════════════════════════════════════════ -->
+<section class="section" id="n8n-facebook">
+<div class="container">
+  <div class="section-header">
+    <span class="section-num">01</span>
+    <div>
+      <div class="section-title">n8n + Facebook<br>Posts automáticos</div>
+      <div class="section-sub">imagen opcional + texto opcional → publicación secuencial</div>
+    </div>
+  </div>
+
+  <div class="sep-title"><div class="sep-line"></div><span>Cómo funciona el flujo</span><div class="sep-line"></div></div>
+
+  <div class="flow">
+    <div class="flow-step">
+      <div class="flow-line"><div class="flow-num">1</div><div class="flow-connector"></div></div>
+      <div class="flow-content"><h4>Trigger (Schedule o Manual)</h4><p>Inicia el flujo de forma programada (ej: todos los días a las 9am con cron <code>0 9 * * *</code>) o manualmente para pruebas.</p></div>
+    </div>
+    <div class="flow-step">
+      <div class="flow-line"><div class="flow-num">2</div><div class="flow-connector"></div></div>
+      <div class="flow-content"><h4>Leer contenido</h4><p>Trae los datos de la fuente: Google Sheets, Google Drive, IA, o un nodo Set con valores fijos. Produce los campos <code>post_text</code> e <code>image_url</code>.</p></div>
+    </div>
+    <div class="flow-step">
+      <div class="flow-line"><div class="flow-num">3</div><div class="flow-connector"></div></div>
+      <div class="flow-content"><h4>IF ¿Hay imagen?</h4><p>Verifica si <code>image_url</code> no está vacío. Si hay imagen → descarga y rama con foto. Si no → rama solo texto.</p></div>
+    </div>
+    <div class="flow-step">
+      <div class="flow-line"><div class="flow-num">4</div><div class="flow-connector"></div></div>
+      <div class="flow-content"><h4>IF ¿Hay texto? (en cada rama)</h4><p>Segundo condicional que define si el post va con caption o no. Resultado: 4 caminos posibles.</p></div>
+    </div>
+    <div class="flow-step">
+      <div class="flow-line"><div class="flow-num">5</div><div class="flow-connector"></div></div>
+      <div class="flow-content"><h4>HTTP Request → Facebook Graph API</h4><p>Imagen + texto: <code>POST /PAGE_ID/photos</code> con multipart + campo caption.<br>Solo imagen: igual sin caption.<br>Solo texto: <code>POST /PAGE_ID/feed</code> con JSON.</p></div>
+    </div>
+    <div class="flow-step">
+      <div class="flow-line"><div class="flow-num">6</div><div class="flow-connector"></div></div>
+      <div class="flow-content"><h4>Merge + Notificar</h4><p>Merge (Append) reúne los 3 caminos exitosos. El nodo final registra el <code>facebook_post_id</code> devuelto por la API.</p></div>
+    </div>
+  </div>
+
+  <div class="sep-title"><div class="sep-line"></div><span>4 combinaciones de salida</span><div class="sep-line"></div></div>
+
+  <div class="info-grid">
+    <div class="info-box green">
+      <div class="info-label">Camino A</div>
+      <div class="info-val">Imagen + Texto → <code>/photos</code> con <code>source</code> + <code>caption</code></div>
+    </div>
+    <div class="info-box accent">
+      <div class="info-label">Camino B</div>
+      <div class="info-val">Solo Imagen → <code>/photos</code> con <code>source</code> sin caption</div>
+    </div>
+    <div class="info-box amber">
+      <div class="info-label">Camino C</div>
+      <div class="info-val">Solo Texto → <code>/feed</code> con <code>message</code></div>
+    </div>
+    <div class="info-box red">
+      <div class="info-label">Camino D</div>
+      <div class="info-val">Sin contenido → NoOp, el flujo termina silenciosamente</div>
+    </div>
+  </div>
+
+  <div class="alert alert-warn">
+    <span class="alert-icon">⚠</span>
+    <span>Necesitás un <strong>Page Access Token</strong> con permisos <code>pages_manage_posts</code> y <code>pages_read_engagement</code>. Obtenelo desde el Graph API Explorer de Meta Developers.</span>
+  </div>
+</div>
+</section>
+
+<!-- ═══════════════════════════════════════════
+     02 — FUENTES DE DATOS
+═══════════════════════════════════════════ -->
+<section class="section" id="fuentes">
+<div class="container">
+  <div class="section-header">
+    <span class="section-num">02</span>
+    <div>
+      <div class="section-title">Fuentes de datos<br>para el contenido</div>
+      <div class="section-sub">Google Sheets · Google Drive · IA generativa</div>
+    </div>
+  </div>
+
+  <div class="cards">
+    <div class="card">
+      <div class="card-head">
+        <div class="card-icon ic-green">📊</div>
+        <div><div class="card-title">Google Sheets</div><div class="card-type">n8n-nodes-base.googleSheets</div></div>
+      </div>
+      <div class="card-body">
+        <div class="info-label" style="margin-bottom:8px">Configuración del nodo</div>
+        Resource: <strong>Sheet Within Document</strong><br>
+        Operation: <strong>Get Row(s)</strong><br>
+        Filtro: columna <code>status = pendiente</code><br>
+        Options: <strong>Return First Matching Row Only</strong><br><br>
+        Al final del flujo, un segundo nodo <em>Update</em> escribe <code>status = publicado</code> y el ID del post.<br><br>
+        <div>
+          <span class="tag tag-green">post_text</span>
+          <span class="tag tag-green">image_url</span>
+          <span class="tag tag-green">publish_date</span>
+          <span class="tag tag-amber">status</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <div class="card-icon ic-blue">📁</div>
+        <div><div class="card-title">Google Drive</div><div class="card-type">n8n-nodes-base.googleDrive</div></div>
+      </div>
+      <div class="card-body">
+        Como Drive no tiene "Search" o "List" en todas las versiones, usás <strong>Custom API Call</strong> con GET a la Drive API, o bien guardás el File ID directamente en una Google Sheet y usás Drive solo para el <strong>Download</strong>.<br><br>
+        Resource: <strong>File</strong> → Operation: <strong>Download</strong><br>
+        File ID: <code>{{ $json.image_url }}</code><br>
+        Output: campo <code>data</code> (binario directo para Facebook)
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <div class="card-icon ic-purple">✨</div>
+        <div><div class="card-title">IA (Claude + DALL-E)</div><div class="card-type">HTTP Request + Code</div></div>
+      </div>
+      <div class="card-body">
+        <strong>1.</strong> Nodo <em>Set</em> define el tema y tono<br>
+        <strong>2.</strong> HTTP Request → <code>api.anthropic.com/v1/messages</code> genera el texto<br>
+        <strong>3.</strong> Nodo Code parsea la respuesta de Claude<br>
+        <strong>4.</strong> HTTP Request → <code>api.openai.com/v1/images/generations</code> genera la imagen con DALL-E 3<br>
+        <strong>5.</strong> Nodo Code final junta <code>post_text</code> + <code>image_url</code>
+      </div>
+    </div>
+  </div>
+
+  <div class="sep-title"><div class="sep-line"></div><span>Prompt para Claude (generación de texto)</span><div class="sep-line"></div></div>
+  <div class="code-wrap">
+    <div class="code-header"><div class="code-dots"><div class="code-dot cd-r"></div><div class="code-dot cd-y"></div><div class="code-dot cd-g"></div></div>HTTP Request Body — Claude API</div>
+    <div class="code-body">{
+  "model": "claude-sonnet-4-20250514",
+  "max_tokens": 1024,
+  "messages": [{
+    "role": "user",
+    "content": "Escribí un post para Facebook sobre: " + tema + ". Tono: " + tono + ". Máximo 280 caracteres. Solo el texto del post."
+  }]
+}</div>
+  </div>
+</div>
+</section>
+
+<!-- ═══════════════════════════════════════════
+     03 — DISCORD
+═══════════════════════════════════════════ -->
+<section class="section" id="discord">
+<div class="container">
+  <div class="section-header">
+    <span class="section-num">03</span>
+    <div>
+      <div class="section-title">Cómo funciona<br>Discord</div>
+      <div class="section-sub">servidores · canales · roles · permisos</div>
+    </div>
+  </div>
+
+  <div class="sep-title"><div class="sep-line"></div><span>Jerarquía</span><div class="sep-line"></div></div>
+  <div class="discord-tree">
+<span class="dt-server">🏠 Tu Servidor  ← tu espacio propio</span>
+<span class="dt-cat">📂 CATEGORÍA GENERAL</span>
+<span class="dt-text">  # general       ← canal de texto</span>
+<span class="dt-text">  # anuncios      ← canal de texto</span>
+<span class="dt-voice">  🔊 Sala de voz  ← canal de voz (llamada siempre abierta)</span>
+<span class="dt-cat">📂 CATEGORÍA GAMING</span>
+<span class="dt-text">  # clips-y-fotos</span>
+<span class="dt-voice">  🔊 Partida en curso</span>
+  </div>
+
+  <div class="cards">
+    <div class="card">
+      <div class="card-head"><div class="card-icon ic-purple">🏠</div><div><div class="card-title">Servidor</div><div class="card-type">Tu comunidad</div></div></div>
+      <div class="card-body">Es tu espacio propio. Puede ser público (link de invitación) o privado. Cada usuario puede crear hasta 100 servidores distintos con una cuenta gratuita. Los servidores <strong>no se pueden anidar</strong> — un servidor no existe dentro de otro.</div>
+    </div>
+    <div class="card">
+      <div class="card-head"><div class="card-icon ic-blue">#</div><div><div class="card-title">Canal de texto</div><div class="card-type">Chat permanente</div></div></div>
+      <div class="card-body">Chat donde los miembros con acceso pueden escribir. Los mensajes quedan guardados y cualquiera puede leer el historial. Cada canal tiene su propio tema y permisos independientes.</div>
+    </div>
+    <div class="card">
+      <div class="card-head"><div class="card-icon ic-cyan">🔊</div><div><div class="card-title">Canal de voz</div><div class="card-type">Llamada siempre abierta</div></div></div>
+      <div class="card-body">Al hacer clic te unís inmediatamente. Podés activar cámara o compartir pantalla. No hay mensajes — es una sala de llamadas permanente. Podés estar en voz y seguir chateando en texto al mismo tiempo.</div>
+    </div>
+    <div class="card">
+      <div class="card-head"><div class="card-icon ic-green">🛡️</div><div><div class="card-title">Roles</div><div class="card-type">Sistema de permisos</div></div></div>
+      <div class="card-body">Etiquetas de color que definen qué puede hacer cada miembro: qué canales ve, si puede escribir, moderar, invitar, etc. Como dueño controlás qué ve cada persona dentro de tu servidor, pero no podés limitar lo que hacen <em>fuera</em> de él.</div>
+    </div>
+  </div>
+
+  <div class="alert alert-info">
+    <span class="alert-icon">ℹ</span>
+    <span>La jerarquía es: <strong>Discord (la app)</strong> → <strong>Servidor</strong> → <strong>Categoría</strong> → <strong>Canal</strong>. No hay más niveles. Un usuario dentro de tu servidor puede tener su propio servidor aparte sin ninguna restricción.</span>
+  </div>
+</div>
+</section>
+
+<!-- ═══════════════════════════════════════════
+     04 — DISCORD API + n8n
+═══════════════════════════════════════════ -->
+<section class="section" id="discord-api">
+<div class="container">
+  <div class="section-header">
+    <span class="section-num">04</span>
+    <div>
+      <div class="section-title">Discord API<br>+ Bot en n8n</div>
+      <div class="section-sub">obtener el token · configurar intents · responder con IA</div>
+    </div>
+  </div>
+
+  <div class="sep-title"><div class="sep-line"></div><span>5 pasos para obtener el token</span><div class="sep-line"></div></div>
+
+  <div class="flow">
+    <div class="flow-step">
+      <div class="flow-line"><div class="flow-num">1</div><div class="flow-connector"></div></div>
+      <div class="flow-content"><h4>Crear la aplicación</h4><p>Entrá a <code>discord.com/developers/applications</code> → New Application → poné un nombre → aceptá los términos.</p></div>
+    </div>
+    <div class="flow-step">
+      <div class="flow-line"><div class="flow-num">2</div><div class="flow-connector"></div></div>
+      <div class="flow-content"><h4>Crear el bot y obtener el token</h4><p>Menú izquierdo → Bot → Add Bot → Reset Token. Copiá el token — solo se muestra <strong>una vez</strong>.</p></div>
+    </div>
+    <div class="flow-step">
+      <div class="flow-line"><div class="flow-num">3</div><div class="flow-connector"></div></div>
+      <div class="flow-content"><h4>Activar Intents (crítico)</h4><p>En la sección Bot → Privileged Gateway Intents → activá los 3: <code>Presence Intent</code>, <code>Server Members Intent</code>, <code>Message Content Intent</code>. Sin el último, los mensajes llegan vacíos.</p></div>
+    </div>
+    <div class="flow-step">
+      <div class="flow-line"><div class="flow-num">4</div><div class="flow-connector"></div></div>
+      <div class="flow-content"><h4>Invitar el bot al servidor</h4><p>OAuth2 → URL Generator → Scopes: <code>bot</code> + <code>applications.commands</code> → Permisos: Read Messages, Send Messages, Read History, Add Reactions → copiar URL e invitar.</p></div>
+    </div>
+    <div class="flow-step">
+      <div class="flow-line"><div class="flow-num">5</div><div class="flow-connector"></div></div>
+      <div class="flow-content"><h4>Configurar en n8n</h4><p>Settings → Credentials → Add Credential → Discord → pegar el Bot Token. Luego usar el nodo <code>Discord Trigger</code> para escuchar y <code>Discord → Send Message</code> para responder.</p></div>
+    </div>
+  </div>
+
+  <div class="sep-title"><div class="sep-line"></div><span>Flujo del bot con respuesta de Claude</span><div class="sep-line"></div></div>
+
+  <div class="info-grid">
+    <div class="info-box accent"><div class="info-label">Nodo 1</div><div class="info-val">Discord Trigger → evento <code>messageCreate</code></div></div>
+    <div class="info-box"><div class="info-label">Nodo 2</div><div class="info-val">IF <code>$json.author.bot === true</code> → Ignorar (evita loop)</div></div>
+    <div class="info-box green"><div class="info-label">Nodo 3</div><div class="info-val">HTTP Request → Claude API genera la respuesta</div></div>
+    <div class="info-box"><div class="info-label">Nodo 4</div><div class="info-val">Code → extrae <code>content[0].text</code> y el <code>channel_id</code></div></div>
+    <div class="info-box accent"><div class="info-label">Nodo 5</div><div class="info-val">Discord → Send Message en el canal original</div></div>
+  </div>
+</div>
+</section>
+
+<!-- ═══════════════════════════════════════════
+     05 — AUTOMATIZACIÓN PC
+═══════════════════════════════════════════ -->
+<section class="section" id="automatizacion">
+<div class="container">
+  <div class="section-header">
+    <span class="section-num">05</span>
+    <div>
+      <div class="section-title">Automatización<br>de escritorio</div>
+      <div class="section-sub">juegos · navegación · archivos · agentes autónomos</div>
+    </div>
+  </div>
+
+  <div class="sep-title"><div class="sep-line"></div><span>3 niveles de autonomía</span><div class="sep-line"></div></div>
+
+  <div class="cards">
+    <div class="card">
+      <div class="card-head"><div class="card-icon ic-green">⚙️</div><div><div class="card-title">Nivel 1 — Scripting</div><div class="card-type">Sin IA</div></div></div>
+      <div class="card-body">Instrucciones exactas y determinísticas: "mover a (450,300), hacer clic, escribir esto". Herramientas: <strong>nut-js</strong> para PC, <strong>Playwright</strong> para web, <strong>uiohook-napi</strong> para hotkeys. Siempre hace lo mismo.</div>
+    </div>
+    <div class="card">
+      <div class="card-head"><div class="card-icon ic-amber">👁️</div><div><div class="card-title">Nivel 2 — Script + Visión IA</div><div class="card-type">Loop manual</div></div></div>
+      <div class="card-body">El script toma un screenshot, se lo manda a Claude con una pregunta, Claude responde con la acción a tomar, el script la ejecuta. Vos controlás el flujo, la IA interpreta la pantalla.</div>
+    </div>
+    <div class="card">
+      <div class="card-head"><div class="card-icon ic-purple">✨</div><div><div class="card-title">Nivel 3 — Agente Autónomo</div><div class="card-type">Claude Computer Use</div></div></div>
+      <div class="card-body">Le das un objetivo en lenguaje natural y Claude decide por su cuenta qué hacer en cada paso, viendo la pantalla y ejecutando acciones. No escribís coordenadas ni instrucciones paso a paso.</div>
+    </div>
+  </div>
+
+  <div class="sep-title"><div class="sep-line"></div><span>Mapa de herramientas por caso de uso</span><div class="sep-line"></div></div>
+
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Caso de uso</th><th>Herramienta Node.js</th><th>Alternativa</th><th>Precio</th></tr></thead>
+      <tbody>
+        <tr><td>Navegar web</td><td><code>playwright</code></td><td>Selenium</td><td><span class="tag tag-green">Gratis</span></td></tr>
+        <tr><td>Controlar PC / juegos</td><td><code>@nut-tree/nut-js</code></td><td>robotjs</td><td><span class="tag tag-green">Gratis</span></td></tr>
+        <tr><td>Hotkeys globales</td><td><code>uiohook-napi</code></td><td>AutoHotkey (solo Win)</td><td><span class="tag tag-green">Gratis</span></td></tr>
+        <tr><td>Gestión de ventanas</td><td><code>node-window-manager</code></td><td>AutoHotkey WinMove</td><td><span class="tag tag-green">Gratis</span></td></tr>
+        <tr><td>Visión IA (leer pantalla)</td><td><code>Anthropic SDK + nut-js</code></td><td>GPT-4o Vision</td><td><span class="tag tag-amber">API</span></td></tr>
+        <tr><td>Agente autónomo completo</td><td><code>Claude Computer Use</code></td><td>OpenAI CUA</td><td><span class="tag tag-amber">API</span></td></tr>
+        <tr><td>Orquestador visual</td><td>n8n AI Agent node</td><td>LangChain</td><td><span class="tag tag-blue">Open source</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+</section>
+
+<!-- ═══════════════════════════════════════════
+     06 — NUT-JS (PyAutoGUI en Node)
+═══════════════════════════════════════════ -->
+<section class="section" id="nutjs">
+<div class="container">
+  <div class="section-header">
+    <span class="section-num">06</span>
+    <div>
+      <div class="section-title">@nut-tree/nut-js<br><span style="color:var(--text2);font-size:1.1rem">PyAutoGUI en Node.js</span></div>
+      <div class="section-sub">mouse · teclado · screenshots · visión IA</div>
+    </div>
+  </div>
+
+  <div class="install"><span class="install-prompt">$</span> npm install @nut-tree/nut-js</div>
+  <div class="alert alert-warn"><span class="alert-icon">⚠</span><span>En Mac: dar permiso de accesibilidad en Ajustes del Sistema → Privacidad → Accesibilidad. En Linux: <code>sudo apt-get install libxtst-dev libpng-dev</code></span></div>
+
+  <div class="sep-title"><div class="sep-line"></div><span>Mouse</span><div class="sep-line"></div></div>
+  <div class="code-wrap">
+    <div class="code-header"><div class="code-dots"><div class="code-dot cd-r"></div><div class="code-dot cd-y"></div><div class="code-dot cd-g"></div></div>mouse.mjs</div>
+    <div class="code-body"><span class="kw">import</span> { mouse, Button, straightTo, Point } <span class="kw">from</span> <span class="st">"@nut-tree/nut-js"</span>;
+
+<span class="cm">// Mover a coordenada</span>
+<span class="kw">await</span> mouse.<span class="fn">move</span>(<span class="fn">straightTo</span>(<span class="kw">new</span> <span class="fn">Point</span>(<span class="nm">500</span>, <span class="nm">300</span>)));
+
+<span class="cm">// Clic izquierdo / derecho / doble</span>
+<span class="kw">await</span> mouse.<span class="fn">click</span>(Button.LEFT);
+<span class="kw">await</span> mouse.<span class="fn">click</span>(Button.RIGHT);
+<span class="kw">await</span> mouse.<span class="fn">doubleClick</span>(Button.LEFT);
+
+<span class="cm">// Scroll</span>
+<span class="kw">await</span> mouse.<span class="fn">scrollDown</span>(<span class="nm">3</span>); <span class="cm">// 3 pasos</span></div>
+  </div>
+
+  <div class="sep-title"><div class="sep-line"></div><span>Teclado</span><div class="sep-line"></div></div>
+  <div class="code-wrap">
+    <div class="code-header"><div class="code-dots"><div class="code-dot cd-r"></div><div class="code-dot cd-y"></div><div class="code-dot cd-g"></div></div>keyboard.mjs</div>
+    <div class="code-body"><span class="kw">import</span> { keyboard, Key } <span class="kw">from</span> <span class="st">"@nut-tree/nut-js"</span>;
+
+<span class="cm">// Escribir texto</span>
+<span class="kw">await</span> keyboard.<span class="fn">type</span>(<span class="st">"Hola desde Node.js"</span>);
+
+<span class="cm">// Teclas especiales</span>
+<span class="kw">await</span> keyboard.<span class="fn">pressKey</span>(Key.Enter);
+<span class="kw">await</span> keyboard.<span class="fn">pressKey</span>(Key.Tab);
+
+<span class="cm">// Combinaciones (Ctrl+C)</span>
+<span class="kw">await</span> keyboard.<span class="fn">pressKey</span>(Key.LeftControl, Key.C);
+
+<span class="cm">// Mantener y soltar (para juegos)</span>
+<span class="kw">await</span> keyboard.<span class="fn">pressKey</span>(Key.W);
+<span class="kw">await</span> <span class="kw">new</span> <span class="fn">Promise</span>(r => <span class="fn">setTimeout</span>(r, <span class="nm">2000</span>));
+<span class="kw">await</span> keyboard.<span class="fn">releaseKey</span>(Key.W);</div>
+  </div>
+
+  <div class="sep-title"><div class="sep-line"></div><span>Agente: Screenshot → Claude → Acción</span><div class="sep-line"></div></div>
+  <div class="code-wrap">
+    <div class="code-header"><div class="code-dots"><div class="code-dot cd-r"></div><div class="code-dot cd-y"></div><div class="code-dot cd-g"></div></div>vision-agent.mjs</div>
+    <div class="code-body"><span class="kw">import</span> { screen, mouse, keyboard, Button, Key, straightTo, Point } <span class="kw">from</span> <span class="st">"@nut-tree/nut-js"</span>;
+<span class="kw">import</span> Anthropic <span class="kw">from</span> <span class="st">"@anthropic-ai/sdk"</span>;
+<span class="kw">import</span> { readFileSync } <span class="kw">from</span> <span class="st">"fs"</span>;
+
+<span class="kw">const</span> client = <span class="kw">new</span> <span class="fn">Anthropic</span>({ apiKey: process.env.<span class="nm">ANTHROPIC_API_KEY</span> });
+<span class="kw">const</span> sleep = ms => <span class="kw">new</span> <span class="fn">Promise</span>(r => <span class="fn">setTimeout</span>(r, ms));
+
+<span class="kw">async function</span> <span class="fn">runAgent</span>(objetivo) {
+  <span class="kw">for</span> (<span class="kw">let</span> i = <span class="nm">0</span>; i < <span class="nm">10</span>; i++) {
+    <span class="cm">// 1. Tomar screenshot</span>
+    <span class="kw">const</span> img = <span class="kw">await</span> screen.<span class="fn">grab</span>();
+    <span class="kw">await</span> img.<span class="fn">toFile</span>(<span class="st">"tmp.png"</span>);
+    <span class="kw">const</span> b64 = <span class="fn">readFileSync</span>(<span class="st">"tmp.png"</span>).<span class="fn">toString</span>(<span class="st">"base64"</span>);
+
+    <span class="cm">// 2. Preguntar a Claude</span>
+    <span class="kw">const</span> res = <span class="kw">await</span> client.messages.<span class="fn">create</span>({
+      model: <span class="st">"claude-sonnet-4-20250514"</span>, max_tokens: <span class="nm">300</span>,
+      messages: [{ role: <span class="st">"user"</span>, content: [
+        { type: <span class="st">"image"</span>, source: { type: <span class="st">"base64"</span>, media_type: <span class="st">"image/png"</span>, data: b64 } },
+        { type: <span class="st">"text"</span>, text: <span class="st">`Objetivo: ${objetivo}. Respondé SOLO en JSON: {"accion":"click|type|key|done","x":N,"y":N,"texto":"","tecla":""}`</span> }
+      ]}]
+    });
+
+    <span class="cm">// 3. Ejecutar acción</span>
+    <span class="kw">const</span> cmd = <span class="fn">JSON</span>.<span class="fn">parse</span>(res.content[<span class="nm">0</span>].text.<span class="fn">replace</span>(/```json|```/g, <span class="st">""</span>));
+    <span class="kw">if</span> (cmd.accion === <span class="st">"done"</span>) <span class="kw">break</span>;
+    <span class="kw">if</span> (cmd.accion === <span class="st">"click"</span>) { <span class="kw">await</span> mouse.<span class="fn">move</span>(<span class="fn">straightTo</span>(<span class="kw">new</span> <span class="fn">Point</span>(cmd.x, cmd.y))); <span class="kw">await</span> mouse.<span class="fn">click</span>(Button.LEFT); }
+    <span class="kw">if</span> (cmd.accion === <span class="st">"type"</span>)  <span class="kw">await</span> keyboard.<span class="fn">type</span>(cmd.texto);
+    <span class="kw">if</span> (cmd.accion === <span class="st">"key"</span>)   <span class="kw">await</span> keyboard.<span class="fn">pressKey</span>(Key[cmd.tecla]);
+    <span class="kw">await</span> <span class="fn">sleep</span>(<span class="nm">1000</span>);
+  }
+}
+
+<span class="fn">runAgent</span>(<span class="st">"Abrí el bloc de notas y escribí 'Hola mundo'"</span>);</div>
+  </div>
+</div>
+</section>
+
+<!-- ═══════════════════════════════════════════
+     07 — UIOHOOK (AutoHotkey en Node)
+═══════════════════════════════════════════ -->
+<section class="section" id="uiohook">
+<div class="container">
+  <div class="section-header">
+    <span class="section-num">07</span>
+    <div>
+      <div class="section-title">uiohook-napi<br><span style="color:var(--text2);font-size:1.1rem">AutoHotkey en Node.js</span></div>
+      <div class="section-sub">hotkeys globales · gestión de ventanas · text expansion</div>
+    </div>
+  </div>
+
+  <div class="install"><span class="install-prompt">$</span> npm install uiohook-napi node-window-manager @nut-tree/nut-js node-notifier</div>
+
+  <div class="sep-title"><div class="sep-line"></div><span>Equivalencias AutoHotkey → Node.js</span><div class="sep-line"></div></div>
+
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>AutoHotkey</th><th>Node.js</th><th>Librería</th></tr></thead>
+      <tbody>
+        <tr><td><code>^!n::</code> (Ctrl+Alt+N)</td><td>uIOhook.on("keydown") + Set de teclas</td><td>uiohook-napi</td></tr>
+        <tr><td><code>WinActivate</code>, <code>WinMove</code></td><td><code>win.bringToTop()</code>, <code>win.setBounds()</code></td><td>node-window-manager</td></tr>
+        <tr><td><code>Send</code>, <code>SendInput</code></td><td><code>keyboard.type()</code>, <code>keyboard.pressKey()</code></td><td>@nut-tree/nut-js</td></tr>
+        <tr><td><code>::btw::by the way</code></td><td>Buffer de teclas + keyboard.type()</td><td>uiohook-napi + nut-js</td></tr>
+        <tr><td><code>MsgBox</code>, <code>Tooltip</code></td><td><code>notifier.notify()</code></td><td>node-notifier</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="sep-title"><div class="sep-line"></div><span>Hotkeys globales</span><div class="sep-line"></div></div>
+  <div class="code-wrap">
+    <div class="code-header"><div class="code-dots"><div class="code-dot cd-r"></div><div class="code-dot cd-y"></div><div class="code-dot cd-g"></div></div>hotkeys.mjs</div>
+    <div class="code-body"><span class="kw">import</span> { uIOhook, UiohookKey } <span class="kw">from</span> <span class="st">"uiohook-napi"</span>;
+<span class="kw">import</span> { exec } <span class="kw">from</span> <span class="st">"child_process"</span>;
+<span class="kw">import</span> notifier <span class="kw">from</span> <span class="st">"node-notifier"</span>;
+
+<span class="kw">const</span> pressed = <span class="kw">new</span> <span class="fn">Set</span>();
+<span class="kw">const</span> has = k => pressed.<span class="fn">has</span>(UiohookKey[k]);
+
+uIOhook.<span class="fn">on</span>(<span class="st">"keydown"</span>, (e) => {
+  pressed.<span class="fn">add</span>(e.keycode);
+
+  <span class="cm">// Ctrl+Alt+N → abrir Notepad</span>
+  <span class="kw">if</span> (<span class="fn">has</span>(<span class="st">"Ctrl"</span>) && <span class="fn">has</span>(<span class="st">"Alt"</span>) && <span class="fn">has</span>(<span class="st">"N"</span>))
+    <span class="fn">exec</span>(<span class="st">"notepad.exe"</span>);
+
+  <span class="cm">// F2 → notificación</span>
+  <span class="kw">if</span> (e.keycode === UiohookKey.F2)
+    notifier.<span class="fn">notify</span>({ title: <span class="st">"Macro"</span>, message: <span class="st">"F2 activado!"</span> });
+
+  <span class="cm">// Esc → salir</span>
+  <span class="kw">if</span> (e.keycode === UiohookKey.Escape) { uIOhook.<span class="fn">stop</span>(); process.<span class="fn">exit</span>(<span class="nm">0</span>); }
+});
+
+uIOhook.<span class="fn">on</span>(<span class="st">"keyup"</span>, e => pressed.<span class="fn">delete</span>(e.keycode));
+uIOhook.<span class="fn">start</span>();
+console.<span class="fn">log</span>(<span class="st">"Hotkeys activos. Esc para salir."</span>);</div>
+  </div>
+</div>
+</section>
+
+<!-- ═══════════════════════════════════════════
+     08 — CLAUDE COMPUTER USE
+═══════════════════════════════════════════ -->
+<section class="section" id="computer-use">
+<div class="container">
+  <div class="section-header">
+    <span class="section-num">08</span>
+    <div>
+      <div class="section-title">Claude Computer Use<br><span style="color:var(--text2);font-size:1.1rem">Agente autónomo completo</span></div>
+      <div class="section-sub">ve la pantalla · decide · ejecuta · repite</div>
+    </div>
+  </div>
+
+  <div class="alert alert-warn"><span class="alert-icon">⚠</span><span>Computer Use está en <strong>beta</strong>. Requiere <code>client.beta.messages.create</code> y el header <code>betas: ["computer-use-2024-10-22"]</code>.</span></div>
+
+  <div class="install"><span class="install-prompt">$</span> npm install @anthropic-ai/sdk @nut-tree/nut-js</div>
+
+  <div class="cards" style="grid-template-columns:repeat(auto-fit,minmax(200px,1fr))">
+    <div class="card"><div class="card-head"><div class="card-icon ic-purple">🖥️</div><div><div class="card-title">computer</div><div class="card-type">Herramienta visual</div></div></div><div class="card-body">screenshot · mouse_move · left_click · right_click · double_click · type · key · scroll · left_click_drag</div></div>
+    <div class="card"><div class="card-head"><div class="card-icon ic-green">💻</div><div><div class="card-title">bash</div><div class="card-type">Terminal</div></div></div><div class="card-body">Claude puede ejecutar comandos de shell directamente. Equivale a tener acceso a la consola.</div></div>
+    <div class="card"><div class="card-head"><div class="card-icon ic-blue">📄</div><div><div class="card-title">str_replace_editor</div><div class="card-type">Archivos</div></div></div><div class="card-body">view · create · str_replace — lee y edita archivos de texto sin abrir el editor visualmente.</div></div>
+  </div>
+
+  <div class="sep-title"><div class="sep-line"></div><span>El loop del agente (agent.mjs)</span><div class="sep-line"></div></div>
+  <div class="code-wrap">
+    <div class="code-header"><div class="code-dots"><div class="code-dot cd-r"></div><div class="code-dot cd-y"></div><div class="code-dot cd-g"></div></div>agent.mjs — loop principal</div>
+    <div class="code-body"><span class="kw">async function</span> <span class="fn">runAgent</span>(objetivo) {
+  <span class="kw">const</span> messages = [{ role: <span class="st">"user"</span>, content: objetivo }];
+
+  <span class="kw">while</span> (step < MAX_STEPS) {
+    <span class="kw">const</span> response = <span class="kw">await</span> client.beta.messages.<span class="fn">create</span>({
+      model: <span class="st">"claude-opus-4-5"</span>,
+      max_tokens: <span class="nm">4096</span>,
+      tools,     <span class="cm">// computer + bash + text_editor</span>
+      messages,
+      betas: [<span class="st">"computer-use-2024-10-22"</span>]
+    });
+
+    messages.<span class="fn">push</span>({ role: <span class="st">"assistant"</span>, content: response.content });
+
+    <span class="cm">// Si terminó → salir del loop</span>
+    <span class="kw">if</span> (response.stop_reason === <span class="st">"end_turn"</span>) <span class="kw">break</span>;
+
+    <span class="cm">// Ejecutar herramientas pedidas por Claude</span>
+    <span class="kw">const</span> results = [];
+    <span class="kw">for</span> (<span class="kw">const</span> block <span class="kw">of</span> response.content.<span class="fn">filter</span>(b => b.type === <span class="st">"tool_use"</span>)) {
+      <span class="kw">const</span> output = <span class="kw">await</span> <span class="fn">executeTool</span>(block.name, block.input);
+      results.<span class="fn">push</span>({ type: <span class="st">"tool_result"</span>, tool_use_id: block.id, content: output });
+    }
+    messages.<span class="fn">push</span>({ role: <span class="st">"user"</span>, content: results });
+  }
+}
+
+<span class="cm">// Usar el agente:</span>
+<span class="fn">runAgent</span>(<span class="st">"Abrí Chrome, buscá el clima de Buenos Aires y anotá el resultado en clima.txt"</span>);</div>
+  </div>
+
+  <div class="sep-title"><div class="sep-line"></div><span>Tips de producción</span><div class="sep-line"></div></div>
+  <div class="info-grid">
+    <div class="info-box amber"><div class="info-label">💰 Costo</div><div class="info-val">Cada screenshot ≈ 1500 tokens. En 20 pasos podés gastar $0.30–$1.00 USD. Usá MAX_STEPS y objetivos específicos.</div></div>
+    <div class="info-box"><div class="info-label">🔄 Reintentos</div><div class="info-val">El agent.mjs incluye reintentos automáticos con backoff exponencial ante errores 429 y 529.</div></div>
+    <div class="info-box green"><div class="info-label">📐 Resolución</div><div class="info-val">Detectá la resolución con <code>await screen.width()</code> y usala en <code>display_width_px</code>. Si no coincide, los clics van a coordenadas incorrectas.</div></div>
+    <div class="info-box accent"><div class="info-label">🎯 Objetivos</div><div class="info-val">Sé específico. "Abrí Chrome, andá a example.com, hacé clic en Registrarse y completá el formulario" > "completá el formulario".</div></div>
+  </div>
+</div>
+</section>
+
+<footer>
+  <div>Guía generada en conversación con Claude · Anthropic</div>
+  <div style="margin-top:8px;color:var(--text3)">n8n · Facebook API · Google Sheets · Google Drive · Discord · Claude Computer Use · Node.js</div>
+</footer>
+
+<script>
+// Scroll progress bar
+window.addEventListener('scroll', () => {
+  const doc = document.documentElement;
+  const pct = (doc.scrollTop / (doc.scrollHeight - doc.clientHeight)) * 100;
+  document.getElementById('progress').style.width = pct + '%';
+});
+
+// Active nav on scroll
+const sections = document.querySelectorAll('.section');
+const navItems = document.querySelectorAll('.nav-item');
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      navItems.forEach(n => n.classList.remove('active'));
+      const active = document.querySelector(`.nav-item[href="#${e.target.id}"]`);
+      if (active) active.classList.add('active');
+    }
+  });
+}, { threshold: 0.3 });
+sections.forEach(s => observer.observe(s));
+</script>
+</body>
+</html>
